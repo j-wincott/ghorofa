@@ -74,6 +74,11 @@ The full rules, numbers and scoring are in [docs/GAME_DESIGN.md](docs/GAME_DESIG
 
 Most tuning needs no code knowledge. The `TRICKS` and `DISTRICTS` lists at the top of `game.js` hold every timing, target and speed.
 
+## Join the conversation
+
+- **[What would make Ghorofa a game you love?](https://github.com/j-wincott/ghorofa/discussions/1)** Tell us what to fix, add or throw out. No coding needed.
+- **[Wiki](https://github.com/j-wincott/ghorofa/wiki)**: how to play, tips, a Nairobi glossary and the thinking behind the tricks.
+
 ## Project documents
 
 - [ROADMAP.md](ROADMAP.md): the plan, and what is open for contributors
