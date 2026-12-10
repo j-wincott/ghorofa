@@ -2,6 +2,8 @@
 
 **Build Nairobi, one floor at a time.** A falling-block building game where the city fights back.
 
+**Play it now: <https://ghorofa.vercel.app>** — on a phone, use your browser's "Add to Home Screen" or "Install" to keep it as an app that works offline.
+
 You are a contractor putting up buildings across Nairobi. Stack materials, finish floors, and watch them collapse into place, while kanjo, matatus, blackouts, floods and a marabou stork do their best to ruin your site.
 
 Ghorofa (Swahili for a storey of a building) is a Jwincott game, open source under the MIT License. It is plain JavaScript on a canvas: no framework, no build step, no dependencies.

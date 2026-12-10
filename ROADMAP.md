@@ -14,12 +14,12 @@ Status key: **Done**, **Next** (wanted now), **Later**, **Idea** (not agreed yet
 - Settings: sound, music, mute, landing guide, screen shake, vibration, button visibility.
 - Installable as an app with offline play, once hosted over https.
 - Progress and best score saved on the device.
+- Public hosting at <https://ghorofa.vercel.app>.
 
 ## Milestone 1: Solid foundation (Next)
 
 The game works but has no safety net.
 
-- **Public hosting.** Publish the game at an https address so phones can install it.
 - **Automated tests for the rules.** Move the grid rules (movement, locking, collapse, chains, each trick's effect) into a module that can run without a browser, and test it.
 - **Split `game.js`.** One 1,500-line file is hard to contribute to. Split into rules, tricks, drawing, audio, input and screens, still with no build step.
 - **Real-phone testing.** Check frame rate and touch feel on low-end Android and on iPhone, and record the results.
