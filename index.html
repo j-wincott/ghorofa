@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0c1726">
+<meta name="description" content="Ghorofa: build Nairobi one floor at a time. A Jwincott game.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ghorofa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<title>Ghorofa — build Nairobi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- the city: sky, skyline and your building, drawn once and left alone -->
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<div id="app">
+  <header id="hud">
+    <div class="h-left">
+      <span class="eyebrow" id="level-no">District 1 of 8</span>
+      <strong class="district" id="district">CBD</strong>
+      <div class="bar"><i id="floor-bar"></i></div>
+      <span class="sub" id="floors">0 / 6 floors</span>
+    </div>
+    <div class="h-mid">
+      <span class="eyebrow">Score</span>
+      <strong class="score" id="score">0</strong>
+      <span class="coins" id="kitu" title="Kitu kidogo: bribes you can pay">●○○</span>
+    </div>
+    <div class="h-right">
+      <div class="nextwrap">
+        <span class="eyebrow">Next</span>
+        <canvas id="next" width="96" height="96"></canvas>
+      </div>
+      <div class="tools">
+        <button id="btn-pause" class="icon-btn" aria-label="Pause" title="Pause (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+        </button>
+        <button id="btn-settings" class="icon-btn" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="h-extra">
+      <span class="eyebrow">Best</span>
+      <strong class="best" id="best">0</strong>
+      <span class="eyebrow gap">Watch out for</span>
+      <ul id="hazards"></ul>
+      <span class="eyebrow gap">Keys</span>
+      <p class="keys">← → move · ↑ rotate · ↓ soft drop<br>Space drop · B bribe · P pause · M mute</p>
+    </div>
+  </header>
+
+  <div id="banner" role="status"></div>
+
+  <main id="stage">
+    <div id="boardwrap">
+      <canvas id="board"></canvas>
+      <div id="toast" role="status"></div>
+    </div>
+  </main>
+
+  <nav id="controls" aria-label="Game controls">
+    <div class="pad">
+      <button data-act="left" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button data-act="right" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="pad">
+      <button data-act="down" aria-label="Soft drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+      <button data-act="bribe" class="kk" aria-label="Bribe kanjo">KK</button>
+    </div>
+    <div class="pad">
+      <button data-act="rotate" class="big" aria-label="Rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.5-5.36"/><path d="M19 4v5h-5"/></svg></button>
+      <button data-act="drop" class="big gold" aria-label="Hard drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M5 20h14"/></svg></button>
+    </div>
+  </nav>
+</div>
+
+<section id="overlay">
+  <button id="ov-settings" class="icon-btn" aria-label="Settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+  </button>
+  <div class="ov-inner">
+    <img id="ov-logo" src="assets/jwincott-logo.svg" alt="Jwincott">
+    <span class="eyebrow" id="ov-eyebrow"></span>
+    <h1 id="ov-title">Ghorofa</h1>
+    <p id="ov-text"></p>
+    <ul id="ov-list"></ul>
+    <ol id="ov-route"></ol>
+    <div class="ov-buttons">
+      <button id="ov-btn" class="primary">Start building</button>
+      <button id="ov-install" class="link" hidden>Install the app</button>
+      <button id="ov-btn2" class="link" hidden>Back</button>
+    </div>
+  </div>
+</section>
+
+<div id="settings" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="set-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="set-title">Settings</h2>
+      <button id="set-close" class="icon-btn" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <h3>Audio</h3>
+    <label class="row"><span>Sound effects</span><input type="range" id="set-sfx" min="0" max="100" step="5"></label>
+    <label class="row"><span>Music</span><input type="range" id="set-music" min="0" max="100" step="5"></label>
+    <label class="row"><span>Mute everything</span><input type="checkbox" id="set-muted" class="switch"></label>
+    <h3>Play</h3>
+    <label class="row"><span>Landing guide</span><input type="checkbox" id="set-ghost" class="switch"></label>
+    <label class="row"><span>Screen shake</span><input type="checkbox" id="set-shake" class="switch"></label>
+    <label class="row"><span>Vibration</span><input type="checkbox" id="set-vibrate" class="switch"></label>
+    <label class="row"><span>On-screen buttons</span>
+      <select id="set-buttons">
+        <option value="auto">Auto</option>
+        <option value="on">Always</option>
+        <option value="off">Never</option>
+      </select>
+    </label>
+    <h3>App</h3>
+    <div class="row"><span id="install-text">Install Ghorofa on this device</span><button id="set-install" class="small">Install</button></div>
+    <div class="row"><span>Reset progress and best score</span><button id="set-reset" class="small danger">Reset</button></div>
+    <p class="credit"><img src="assets/jwincott-mark.svg" alt="" width="22" height="21">Ghorofa is a <b>Jwincott</b> game, built in Nairobi.</p>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

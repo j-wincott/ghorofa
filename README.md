@@ -1,0 +1,89 @@
+# Ghorofa
+
+**Build Nairobi, one floor at a time.** A falling-block building game where the city fights back.
+
+You are a contractor putting up buildings across Nairobi. Stack materials, finish floors, and watch them collapse into place, while kanjo, matatus, blackouts, floods and a marabou stork do their best to ruin your site.
+
+Ghorofa (Swahili for a storey of a building) is a Jwincott game, open source under the MIT License. It is plain JavaScript on a canvas: no framework, no build step, no dependencies.
+
+## Play it locally
+
+You need Python 3 or any other static file server. Nothing to install.
+
+```bash
+git clone https://github.com/j-wincott/ghorofa.git
+cd ghorofa
+python3 -m http.server 5183
+```
+
+Then open <http://localhost:5183>.
+
+Opening `index.html` directly from disk also works, but the offline mode and "install as app" only work when the game is served over `http://localhost` or `https`.
+
+## How to play
+
+| Action | Keyboard | Touch |
+|---|---|---|
+| Move | ← → or A D | Drag sideways, or ◀ ▶ |
+| Rotate | ↑ or W | Tap the board, or ⟳ |
+| Lower | ↓ or S | Drag down, or ▼ |
+| Drop | Space | Flick down, or the gold button |
+| Bribe kanjo | B | KK |
+| Pause | P or Esc | Pause icon |
+| Mute | M | Settings |
+
+**The short version of the rules**
+
+- Fill a whole row and that floor is finished.
+- A finished floor is removed and every block above it falls on its own, straight down, into whatever gaps are below. If that completes another floor, you get a chain collapse.
+- Pale, cracked blocks are cheap cement. They leave rubble behind when their floor completes.
+- Each district has a target number of floors and its own trick. Every trick warns you before it hits.
+- Chain collapses earn kitu kidogo, which you can spend to send the kanjo away.
+
+The full rules, numbers and scoring are in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
+
+## The districts
+
+| # | District | Floors | New trick |
+|---|---|---|---|
+| 1 | CBD | 6 | Kanjo marks a column and demolishes it |
+| 2 | Thika Road | 7 | A matatu shoves your piece |
+| 3 | Eastleigh | 8 | The Next box lies |
+| 4 | Upper Hill | 8 | Blackout |
+| 5 | Mombasa Road | 9 | Flood |
+| 6 | Globe Roundabout | 9 | Controls reverse |
+| 7 | Gikomba | 10 | Marabou stork steals a block |
+| 8 | Westlands | 10 | Sinkhole |
+| ∞ | Nairobi Nzima | endless | Everything |
+
+## Project layout
+
+| File | What it is |
+|---|---|
+| `index.html` | Page structure: HUD, board, controls, menus, settings |
+| `style.css` | All styling, mobile first |
+| `game.js` | The whole game: rules, tricks, drawing, audio, input |
+| `sw.js` | Service worker for offline play |
+| `manifest.webmanifest` | Lets phones install the game as an app |
+| `assets/` | App icons and Jwincott brand files |
+| `docs/` | Game design and requirements |
+
+Most tuning needs no code knowledge. The `TRICKS` and `DISTRICTS` lists at the top of `game.js` hold every timing, target and speed.
+
+## Project documents
+
+- [ROADMAP.md](ROADMAP.md): the plan, and what is open for contributors
+- [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md): what the game must do and the limits it must stay within
+- [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md): the rules in full
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to contribute
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): how we treat each other
+- [TRADEMARKS.md](TRADEMARKS.md): what the licence does not cover
+- [SECURITY.md](SECURITY.md): reporting a security problem
+
+## Status
+
+Playable from start to finish, but young. Difficulty and trick timings have had very little playtesting, there are no automated tests yet, and it has not been tried on many real phones. Bug reports and balance feedback are as useful as code. See the [roadmap](ROADMAP.md).
+
+## Licence
+
+Code is released under the [MIT License](LICENSE). The Jwincott name and logo are not part of that licence; see [TRADEMARKS.md](TRADEMARKS.md) before distributing a fork.
