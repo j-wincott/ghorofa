@@ -75,4 +75,4 @@ You keep the copyright to your own work. The Jwincott name and logo are separate
 
 ## Review
 
-A maintainer will review your pull request. They may ask for changes, or decline something that does not fit the roadmap or the rules above. That is normal and not personal. Small, focused pull requests get reviewed fastest.
+A maintainer will review your pull request. Once it is merged into `main`, it goes live at <https://ghorofa.vercel.app> automatically within a minute or two. They may ask for changes, or decline something that does not fit the roadmap or the rules above. That is normal and not personal. Small, focused pull requests get reviewed fastest.
