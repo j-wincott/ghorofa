@@ -12,6 +12,7 @@ What Ghorofa must do, and the limits it must stay within. Changes are measured a
 | G2 | A completely filled row is a finished floor. It is removed, and every block above falls independently, straight down, until it rests. |
 | G3 | Falls that complete further rows trigger further collapses (chains) until the board is stable. |
 | G4 | The player can move, rotate, lower and drop the falling piece, and can see the next piece and where the current piece will land. |
+| G4a | A landed piece can still be moved or turned for a short time before it sets. |
 | G5 | Some pieces are cheap cement, visibly different, and leave rubble when their floor completes. |
 | G6 | The game is divided into districts. Each has a floor target, a fall speed and a set of tricks. Completing a district unlocks the next. |
 | G7 | An endless mode exists and gets faster as the player builds. |
@@ -44,7 +45,8 @@ What Ghorofa must do, and the limits it must stay within. Changes are measured a
 | U3 | Fully playable by keyboard, by touch gestures, and by on-screen buttons. |
 | U4 | The play area is never covered by interface elements during play. |
 | U5 | The player can pause at any time. The game pauses itself when the tab is hidden. |
-| U6 | Settings include: sound-effect volume, music volume, mute, landing guide, screen shake, vibration, on-screen buttons, and reset progress. |
+| U3a | Touch gestures work anywhere on the screen, and a drag is locked to the direction it starts in. |
+| U6 | Settings include: pace, sound-effect volume, music volume, mute, landing guide, screen shake, vibration, on-screen buttons, and reset progress. |
 | U7 | Touch targets are at least 40 × 40 CSS pixels. |
 
 ### 1.5 Saving

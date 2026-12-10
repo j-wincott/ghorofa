@@ -10,6 +10,15 @@ You are a contractor building for Jwincott. Each district is a plot with a targe
 
 10 columns by 18 rows. Materials fall one at a time. You move, rotate and drop them.
 
+A piece that lands stays movable for 0.5 seconds before it sets. Sliding or turning it restarts that timer, up to 12 times per piece. A hard drop sets it at once.
+
+## Pace
+
+| Pace | Fall speed | Time between tricks | Default on |
+|---|---|---|---|
+| Relaxed | 45% slower | 35% longer | Phones and tablets |
+| Standard | As listed below | As listed below | Desktop |
+
 ## Materials
 
 | Shape | Cells | Material | How often |

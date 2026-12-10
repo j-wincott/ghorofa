@@ -114,15 +114,22 @@
   const kkBtn = controls.querySelector('[data-act="bribe"]');
   const toastEl = el('toast'), bannerEl = el('banner');
 
+  const boardwrap = el('boardwrap');
+
   // ---------- storage ----------
   const store = {
     get(k, d) { try { const v = localStorage.getItem('ghorofa.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('ghorofa.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
   };
   const settings = Object.assign(
-    { sfx: 0.8, music: 0.4, muted: false, ghost: true, shake: true, vibrate: true, buttons: 'auto' },
+    { sfx: 0.8, music: 0.4, muted: false, ghost: true, shake: true, vibrate: true, buttons: 'auto',
+      // phones get the gentler pace unless the player chooses otherwise
+      pace: window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'relaxed' : 'standard' },
     store.get('settings', {})
   );
+  const relaxed = () => settings.pace === 'relaxed';
+  const LOCK_DELAY = 500;   // ms a landed piece can still be slid or turned
+  const LOCK_MOVES = 12;    // how many times moving it can restart that timer
   let best = store.get('best', 0);
   let unlocked = store.get('unlocked', 0);
 
@@ -135,7 +142,8 @@
   let level = 0, floors = 0, totalFloors = 0, score = 0, kitu = 1;
   let dropAcc = 0, phaseT = 0, chain = 0, fullRows = [];
   let T = {};            // trick states
-  let shake = 0;
+  let shake = 0, shakeFor = 1, shaking = false;
+  let lockT = 0, lockMoves = 0;
   let lastKey = null, sameCount = 0;
   let kkReady = false;
 
@@ -229,10 +237,34 @@
     crack: () => { beep(160, 0.08, 'square', 0.1, -80); beep(120, 0.08, 'square', 0.1, -60, 0.12); beep(80, 0.3, 'sawtooth', 0.1, -40, 0.25); },
     win: () => { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.16, 'square', 0.08, 0, i * 0.1)); },
   };
-  function buzz(ms) {
-    if (settings.vibrate && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* unsupported */ } }
+  // Android vibrates through navigator.vibrate. iPhones do not support it, but
+  // Safari gives a light tap when a switch-style checkbox is toggled, so use that.
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const canVibrate = typeof navigator.vibrate === 'function';
+  let tapSwitch = null;
+  function iosTap() {
+    if (!tapSwitch) {
+      tapSwitch = document.createElement('label');
+      tapSwitch.setAttribute('aria-hidden', 'true');
+      tapSwitch.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';
+      const input = document.createElement('input');
+      input.type = 'checkbox'; input.setAttribute('switch', ''); input.tabIndex = -1;
+      tapSwitch.appendChild(input);
+      document.body.appendChild(tapSwitch);
+    }
+    tapSwitch.click();
   }
-  function addShake(ms) { if (settings.shake) shake = Math.max(shake, ms); }
+  function buzz(ms) {
+    if (!settings.vibrate) return;
+    try {
+      if (canVibrate) navigator.vibrate(ms);
+      else if (IOS) iosTap();
+    } catch (e) { /* unsupported */ }
+  }
+  function addShake(ms) {
+    if (!settings.shake) return;
+    if (ms > shake) { shake = ms; shakeFor = ms; }
+  }
 
   // ---------- toast / banner / hud ----------
   let toastTimer = 0, bannerText = '';
@@ -749,22 +781,28 @@
     while (top < m.length && m[top].every((v) => !v)) top++;
     piece = { key: next.key, m, x: ((COLS - m.length) / 2) | 0, y: -top, mat: sh.mat, cheap: next.cheap };
     makeNext();
-    dropAcc = 0;
+    dropAcc = 0; lockT = 0; lockMoves = 0;
     if (lied) toast('Fundi brought the wrong material!', true);
     if (collides(piece.m, piece.x, piece.y)) gameOver('The site is full.');
   }
 
   // ---------- core rules ----------
   function dropInterval() {
-    if (D().endless) return Math.max(110, D().drop - totalFloors * 9);
-    return D().drop;
+    const pace = relaxed() ? 1.45 : 1;
+    if (D().endless) return Math.max(110, D().drop - totalFloors * 9) * pace;
+    return D().drop * pace;
   }
   function move(dx) {
     if (state !== 'play') return false;
     if (reversed()) dx = -dx;
     if (collides(piece.m, piece.x + dx, piece.y)) return false;
     piece.x += dx;
+    nudged();
     return true;
+  }
+  // a landed piece that is moved or turned gets a little more time before it sets
+  function nudged() {
+    if (lockT > 0 && lockMoves < LOCK_MOVES) { lockT = 0; lockMoves++; }
   }
   function turn() {
     if (state !== 'play') return;
@@ -773,24 +811,27 @@
     for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0], [0, -1]]) {
       if (!collides(r, piece.x + dx, piece.y + dy)) {
         piece.m = r; piece.x += dx; piece.y += dy;
+        nudged();
         return;
       }
     }
   }
+  // Moves the piece down one row if it can. A piece that has landed is not set
+  // here: it sets when the lock timer in update() runs out, or on a hard drop.
   function stepDown(soft) {
-    if (state !== 'play') return;
-    if (!collides(piece.m, piece.x, piece.y + 1)) {
-      piece.y++;
-      if (soft) { score += 1; dropAcc = 0; }
-    } else {
-      lock();
-    }
+    if (state !== 'play') return false;
+    if (collides(piece.m, piece.x, piece.y + 1)) return false;
+    piece.y++;
+    if (soft) { score += 1; dropAcc = 0; }
+    return true;
   }
   function hardDrop() {
     if (state !== 'play') return;
     let d = 0;
     while (!collides(piece.m, piece.x, piece.y + 1)) { piece.y++; d++; }
     score += d * 2;
+    if (d > 2) addShake(70);
+    buzz(22);
     lock();
   }
   function lock() {
@@ -810,7 +851,7 @@
       }
     }
     sfx.lock();
-    buzz(8);
+    buzz(14);
     piece = null;
     if (above) { gameOver('You built past the top.'); return; }
     chain = 0;
@@ -898,7 +939,7 @@
   }
   function idleTime(k) {
     const [a, b] = TRICKS[k].idle;
-    return rnd(a, b) * 1000 * (D().endless ? 1.9 : 1);
+    return rnd(a, b) * 1000 * (D().endless ? 1.9 : 1) * (relaxed() ? 1.35 : 1);
   }
   function occupiedColumns() {
     const cols = [];
@@ -1159,6 +1200,7 @@
     piece = null;
     sfx.over();
     buzz(120);
+    addShake(320);
     saveBest();
     updateHud();
     showOverlay({
@@ -1201,6 +1243,8 @@
     el('set-shake').checked = settings.shake;
     el('set-vibrate').checked = settings.vibrate;
     el('set-buttons').value = settings.buttons;
+    el('set-pace').value = settings.pace;
+    el('vibrate-note').hidden = canVibrate || IOS;
   }
   function openSettings() { pause(); syncSettingsUi(); refreshInstall(); modal.classList.remove('hidden'); }
   function closeSettings() { modal.classList.add('hidden'); }
@@ -1217,7 +1261,8 @@
   el('set-music').addEventListener('input', (e) => { settings.music = e.target.value / 100; initAudio(); applyVolumes(); saveSettings(); });
   el('set-muted').addEventListener('change', (e) => { settings.muted = e.target.checked; initAudio(); applyVolumes(); saveSettings(); syncSettingsUi(); });
   el('set-ghost').addEventListener('change', (e) => { settings.ghost = e.target.checked; saveSettings(); });
-  el('set-shake').addEventListener('change', (e) => { settings.shake = e.target.checked; saveSettings(); });
+  el('set-shake').addEventListener('change', (e) => { settings.shake = e.target.checked; saveSettings(); addShake(260); });
+  el('set-pace').addEventListener('change', (e) => { settings.pace = e.target.value; saveSettings(); });
   el('set-vibrate').addEventListener('change', (e) => { settings.vibrate = e.target.checked; saveSettings(); buzz(30); });
   el('set-buttons').addEventListener('change', (e) => { settings.buttons = e.target.value; saveSettings(); resize(); });
   el('set-reset').addEventListener('click', () => {
@@ -1300,30 +1345,55 @@
       holdTimer = setTimeout(() => { holdInterval = setInterval(actions[act], 70); }, 190);
     }
   });
-  // gestures on the board: drag to move, tap to rotate, flick down to drop
+  // Gestures work anywhere on the screen, not only on the board:
+  //   drag sideways  the piece follows your finger
+  //   tap            rotate
+  //   drag down      lower the piece (it does not set until you let it rest)
+  //   flick down     drop
+  //   swipe up       rotate
+  // A drag is locked to the direction it starts in, so sliding a piece into
+  // place can never turn into an accidental drop.
   let gp = null;
-  canvas.addEventListener('pointerdown', (e) => {
-    if (state !== 'play') return;
+  const gestureArea = el('app');
+  gestureArea.addEventListener('pointerdown', (e) => {
+    if (state !== 'play' || e.target.closest('button, a, input, select')) return;
     initAudio();
-    gp = { x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), moved: false };
-    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+    gp = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), axis: null, trail: [] };
+    try { gestureArea.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
   });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!gp) return;
+  gestureArea.addEventListener('pointermove', (e) => {
+    if (!gp || e.pointerId !== gp.id) return;
     const cw = canvas.clientWidth / COLS;
-    while (e.clientX - gp.lx >= cw) { actions.right(); gp.lx += cw; gp.moved = true; }
-    while (gp.lx - e.clientX >= cw) { actions.left(); gp.lx -= cw; gp.moved = true; }
-    while (e.clientY - gp.ly >= cw) { actions.down(); gp.ly += cw; gp.moved = true; }
+    const now = performance.now();
+    gp.trail.push({ t: now, y: e.clientY });
+    if (gp.trail.length > 12) gp.trail.shift();
+    if (!gp.axis) {
+      const dx = e.clientX - gp.x0, dy = e.clientY - gp.y0;
+      if (Math.hypot(dx, dy) < 10) return;
+      gp.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+    }
+    if (gp.axis === 'x') {
+      const step = cw * 0.8;   // a little less finger travel than one column
+      while (e.clientX - gp.lx >= step) { actions.right(); gp.lx += step; }
+      while (gp.lx - e.clientX >= step) { actions.left(); gp.lx -= step; }
+    } else {
+      while (e.clientY - gp.ly >= cw) { actions.down(); gp.ly += cw; }
+    }
   });
-  canvas.addEventListener('pointerup', (e) => {
-    if (!gp) return;
-    const dx = e.clientX - gp.x0, dy = e.clientY - gp.y0, dt = performance.now() - gp.t;
+  gestureArea.addEventListener('pointerup', (e) => {
+    if (!gp || e.pointerId !== gp.id) return;
+    const now = performance.now();
+    const dy = e.clientY - gp.y0, dt = now - gp.t;
     const cw = canvas.clientWidth / COLS;
-    if (dt < 260 && dy > cw * 2 && dy > Math.abs(dx) * 1.5) actions.drop();
-    else if (!gp.moved && Math.hypot(dx, dy) < 10) actions.rotate();
+    // speed over the last tenth of a second; a finger that paused before lifting counts as zero
+    const from = gp.trail.find((p) => p.t >= now - 110);
+    const vy = from ? (e.clientY - from.y) / Math.max(16, now - from.t) : 0;
+    if (!gp.axis) actions.rotate();
+    else if (gp.axis === 'y' && dy < -cw * 1.2) actions.rotate();
+    else if (gp.axis === 'y' && dy > cw * 1.5 && (dt < 280 || vy > 1.1)) actions.drop();
     gp = null;
   });
-  canvas.addEventListener('pointercancel', () => { gp = null; });
+  gestureArea.addEventListener('pointercancel', () => { gp = null; });
   window.addEventListener('pointerup', stopHold);
   window.addEventListener('pointercancel', stopHold);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { stopHold(); pause(); } });
@@ -1339,6 +1409,14 @@
       dropAcc += dt;
       const iv = dropInterval();
       while (dropAcc >= iv && state === 'play') { dropAcc -= iv; stepDown(false); }
+      if (state === 'play' && piece) {
+        if (collides(piece.m, piece.x, piece.y + 1)) {
+          lockT += dt;
+          if (lockT >= LOCK_DELAY) lock();
+        } else {
+          lockT = 0;
+        }
+      }
     } else if (state === 'flash') {
       phaseT -= dt;
       if (phaseT <= 0) collapseRows();
@@ -1377,7 +1455,15 @@
     const W = COLS * S, H = ROWS * S;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    if (shake > 0) ctx.translate(((Math.random() - 0.5) * S * 0.25) | 0, ((Math.random() - 0.5) * S * 0.25) | 0);
+    // shake the whole board element, easing out, so it reads on a small screen
+    if (shake > 0) {
+      const amp = Math.min(12, 3 + shakeFor / 28) * (shake / shakeFor);
+      boardwrap.style.transform = 'translate(' + ((Math.random() - 0.5) * 2 * amp).toFixed(1) + 'px,' + ((Math.random() - 0.5) * 2 * amp).toFixed(1) + 'px)';
+      shaking = true;
+    } else if (shaking) {
+      boardwrap.style.transform = '';
+      shaking = false;
+    }
     ctx.drawImage(bg, 0, 0);
     if (!grid) return;
     const blink = ((now / 130) | 0) % 2;

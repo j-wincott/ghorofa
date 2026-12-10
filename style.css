@@ -97,7 +97,8 @@ body.overlay-open #hud, body.overlay-open #controls, body.overlay-open #stage { 
 
 /* ---------- board ---------- */
 #stage { grid-area: stage; min-width: 0; min-height: 0; display: grid; place-items: center; }
-#boardwrap { position: relative; line-height: 0; }
+#boardwrap { position: relative; line-height: 0; will-change: transform; }
+.note { font-size: 12px; color: var(--muted); margin: -4px 0 8px; }
 #board {
   display: block;
   border-radius: 6px;

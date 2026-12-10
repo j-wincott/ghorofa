@@ -24,15 +24,17 @@ Opening `index.html` directly from disk also works, but the offline mode and "in
 
 ## How to play
 
-| Action | Keyboard | Touch |
+| Action | Keyboard | Touch (anywhere on screen) |
 |---|---|---|
-| Move | ← → or A D | Drag sideways, or ◀ ▶ |
-| Rotate | ↑ or W | Tap the board, or ⟳ |
-| Lower | ↓ or S | Drag down, or ▼ |
+| Move | ← → or A D | Drag sideways; the piece follows your finger |
+| Rotate | ↑ or W | Tap, or swipe up |
+| Lower | ↓ or S | Drag down slowly |
 | Drop | Space | Flick down, or the gold button |
 | Bribe kanjo | B | KK |
 | Pause | P or Esc | Pause icon |
 | Mute | M | Settings |
+
+A piece that lands does not set straight away: you have about half a second to slide or turn it into place. On phones the game starts at a **Relaxed** pace (slower fall, tricks further apart); switch to Standard in Settings.
 
 **The short version of the rules**
 

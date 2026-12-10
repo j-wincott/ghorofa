@@ -115,7 +115,14 @@
     <h3>Play</h3>
     <label class="row"><span>Landing guide</span><input type="checkbox" id="set-ghost" class="switch"></label>
     <label class="row"><span>Screen shake</span><input type="checkbox" id="set-shake" class="switch"></label>
+    <label class="row"><span>Pace</span>
+      <select id="set-pace">
+        <option value="relaxed">Relaxed</option>
+        <option value="standard">Standard</option>
+      </select>
+    </label>
     <label class="row"><span>Vibration</span><input type="checkbox" id="set-vibrate" class="switch"></label>
+    <p class="note" id="vibrate-note" hidden>This browser does not support vibration.</p>
     <label class="row"><span>On-screen buttons</span>
       <select id="set-buttons">
         <option value="auto">Auto</option>
