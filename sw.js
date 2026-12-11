@@ -1,10 +1,10 @@
 /* Ghorofa service worker: fresh from the network when online, cached copy when offline. */
-const CACHE = 'ghorofa-v8';
+const CACHE = 'ghorofa-v9';
 const SHELL = [
   './',
   'index.html',
   'style.css',
-  'game.js',
+  'i18n.js', 'game.js',
   'manifest.webmanifest',
   'privacy.html',
   'terms.html',

@@ -28,31 +28,31 @@
       <span class="sub" id="floors">0 / 6 floors</span>
     </div>
     <div class="h-mid">
-      <span class="eyebrow">Score</span>
+      <span class="eyebrow" data-t="score">Score</span>
       <strong class="score" id="score">0</strong>
       <span class="coins" id="kitu" title="Kitu kidogo: bribes you can pay">●○○</span>
     </div>
     <div class="h-right">
       <div class="nextwrap">
-        <span class="eyebrow">Next</span>
+        <span class="eyebrow" data-t="next">Next</span>
         <canvas id="next" width="96" height="96"></canvas>
       </div>
       <div class="tools">
-        <button id="btn-pause" class="icon-btn" aria-label="Pause" title="Pause (P)">
+        <button id="btn-pause" class="icon-btn" aria-label="Pause" data-t-aria="pause" title="Pause (P)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
         </button>
-        <button id="btn-settings" class="icon-btn" aria-label="Settings" title="Settings">
+        <button id="btn-settings" class="icon-btn" aria-label="Settings" data-t-aria="settings" title="Settings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
         </button>
       </div>
     </div>
     <div class="h-extra">
-      <span class="eyebrow">Best</span>
+      <span class="eyebrow" data-t="best">Best</span>
       <strong class="best" id="best">0</strong>
-      <span class="eyebrow gap">Watch out for</span>
+      <span class="eyebrow gap" data-t="watchOut">Watch out for</span>
       <ul id="hazards"></ul>
-      <span class="eyebrow gap">Keys</span>
-      <p class="keys">← → move · ↑ rotate · ↓ soft drop<br>Space drop · B bribe · P pause · M mute</p>
+      <span class="eyebrow gap" data-t="keys">Keys</span>
+      <p class="keys" data-t-html="keysHelp">← → move · ↑ rotate · ↓ soft drop<br>Space drop · B bribe · P pause · M mute</p>
     </div>
   </header>
 
@@ -67,35 +67,35 @@
 
   <nav id="controls" aria-label="Game controls">
     <div class="pad">
-      <button data-act="left" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button data-act="right" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button data-act="left" aria-label="Move left" data-t-aria="moveLeft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button data-act="right" aria-label="Move right" data-t-aria="moveRight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
+    <button data-act="bribe" class="kk" aria-label="Pay kitu kidogo to send the kanjo away" data-t-aria="payKitu" tabindex="-1">KK</button>
     <div class="pad">
-      <button data-act="down" aria-label="Soft drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-      <button data-act="bribe" class="kk" aria-label="Bribe kanjo">KK</button>
-    </div>
-    <div class="pad">
-      <button data-act="rotate" class="big" aria-label="Rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.5-5.36"/><path d="M19 4v5h-5"/></svg></button>
-      <button data-act="drop" class="big gold" aria-label="Hard drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M5 20h14"/></svg></button>
+      <button data-act="rotate" class="big" aria-label="Rotate" data-t-aria="rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.5-5.36"/><path d="M19 4v5h-5"/></svg></button>
+      <button data-act="drop" class="big gold" aria-label="Hard drop" data-t-aria="hardDrop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M5 20h14"/></svg></button>
     </div>
   </nav>
 </div>
 
 <section id="overlay">
-  <button id="ov-settings" class="icon-btn" aria-label="Settings">
+  <button id="ov-settings" class="icon-btn" aria-label="Settings" data-t-aria="settings">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
   </button>
   <div class="ov-inner">
-    <a class="brand-link" href="https://jwincott.com" target="_blank" rel="noopener" aria-label="Visit the Jwincott website"><img id="ov-logo" src="assets/jwincott-logo.svg" alt="Jwincott"></a>
+    <a class="brand-link" href="https://jwincott.com" target="_blank" rel="noopener" aria-label="Visit the Jwincott website" data-t-aria="visitJwincott"><img id="ov-logo" src="assets/jwincott-logo.svg" alt="Jwincott"></a>
     <span class="eyebrow" id="ov-eyebrow"></span>
     <h1 id="ov-title">Ghorofa</h1>
+    <button id="ov-name" class="name-btn" hidden><small data-t="yourBuilding">Your building</small><b id="ov-name-text"></b></button>
     <p id="ov-text"></p>
+    <div id="ov-langs" class="langs" role="radiogroup" aria-label="Language"></div>
     <ul id="ov-list"></ul>
     <ol id="ov-route"></ol>
     <div class="ov-buttons">
       <button id="ov-btn" class="primary">Start building</button>
-      <a id="ov-play" class="store-btn" href="https://play.google.com/store/apps/details?id=com.jwincott.games.ghorofa" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg><span><small>Android app on</small><b>Google Play</b></span></a>
-      <button id="ov-install" class="link" hidden>Install the app</button>
+      <button id="ov-share" class="store-btn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><b data-t="shareMyBuilding">Share my building</b></button>
+      <a id="ov-play" class="store-btn" href="https://play.google.com/store/apps/details?id=com.jwincott.games.ghorofa" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg><span><small data-t="androidOn">Android app on</small><b>Google Play</b></span></a>
+      <button id="ov-install" class="link" hidden data-t="installApp">Install the app</button>
       <button id="ov-btn2" class="link" hidden>Back</button>
     </div>
   </div>
@@ -104,41 +104,63 @@
 <div id="settings" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="set-title">
   <div class="sheet">
     <div class="sheet-head">
-      <h2 id="set-title">Settings</h2>
-      <button id="set-close" class="icon-btn" aria-label="Close settings">
+      <h2 id="set-title" data-t="settings">Settings</h2>
+      <button id="set-close" class="icon-btn" aria-label="Close settings" data-t-aria="closeSettings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <h3>Audio</h3>
-    <label class="row"><span>Sound effects</span><input type="range" id="set-sfx" min="0" max="100" step="5"></label>
-    <label class="row"><span>Music</span><input type="range" id="set-music" min="0" max="100" step="5"></label>
-    <label class="row"><span>Mute everything</span><input type="checkbox" id="set-muted" class="switch"></label>
-    <h3>Play</h3>
-    <label class="row"><span>Landing guide</span><input type="checkbox" id="set-ghost" class="switch"></label>
-    <label class="row"><span>Screen shake</span><input type="checkbox" id="set-shake" class="switch"></label>
-    <label class="row"><span>Pace</span>
+    <label class="row"><span data-t="language">Language</span>
+      <select id="set-lang"><option value="en">English</option><option value="sw">Kiswahili</option><option value="fr">Français</option></select>
+    </label>
+    <h3 data-t="audio">Audio</h3>
+    <label class="row"><span data-t="soundEffects">Sound effects</span><input type="range" id="set-sfx" min="0" max="100" step="5"></label>
+    <label class="row"><span data-t="music">Music</span><input type="range" id="set-music" min="0" max="100" step="5"></label>
+    <label class="row"><span data-t="muteAll">Mute everything</span><input type="checkbox" id="set-muted" class="switch"></label>
+    <h3 data-t="play">Play</h3>
+    <label class="row"><span data-t="landingGuide">Landing guide</span><input type="checkbox" id="set-ghost" class="switch"></label>
+    <label class="row"><span data-t="screenShake">Screen shake</span><input type="checkbox" id="set-shake" class="switch"></label>
+    <label class="row"><span data-t="pace">Pace</span>
       <select id="set-pace">
-        <option value="relaxed">Relaxed</option>
-        <option value="standard">Standard</option>
+        <option value="relaxed" data-t="relaxed">Relaxed</option>
+        <option value="standard" data-t="standard">Standard</option>
       </select>
     </label>
-    <label class="row"><span>Vibration</span><input type="checkbox" id="set-vibrate" class="switch"></label>
-    <p class="note" id="vibrate-note" hidden>This browser does not support vibration.</p>
-    <label class="row"><span>On-screen buttons</span>
+    <label class="row"><span data-t="vibration">Vibration</span><input type="checkbox" id="set-vibrate" class="switch"></label>
+    <p class="note" id="vibrate-note" hidden data-t="noVibrate">This browser does not support vibration.</p>
+    <label class="row"><span data-t="buttons">On-screen buttons</span>
       <select id="set-buttons">
-        <option value="auto">Auto</option>
-        <option value="on">Always</option>
-        <option value="off">Never</option>
+        <option value="auto" data-t="auto">Auto</option>
+        <option value="on" data-t="always">Always</option>
+        <option value="off" data-t="never">Never</option>
       </select>
     </label>
-    <h3>App</h3>
-    <div class="row" id="set-play-row" hidden><span>Ghorofa for Android</span><a id="set-play" class="small" href="https://play.google.com/store/apps/details?id=com.jwincott.games.ghorofa" target="_blank" rel="noopener">Google Play</a></div>
-    <div class="row"><span id="install-text">Install Ghorofa on this device</span><button id="set-install" class="small">Install</button></div>
-    <div class="row"><span>Reset progress and best score</span><button id="set-reset" class="small danger">Reset</button></div>
-    <p class="credit"><a href="https://jwincott.com" target="_blank" rel="noopener"><img src="assets/jwincott-mark.svg" alt="" width="22" height="21"><span>Ghorofa is a <b>Jwincott</b> game, built in Nairobi.</span></a></p>
-    <p class="legal"><a href="privacy">Privacy</a><span aria-hidden="true">·</span><a href="terms">Terms</a></p>
+    <h3 data-t="app">App</h3>
+    <div class="row" id="set-play-row" hidden><span data-t="androidApp">Ghorofa for Android</span><a id="set-play" class="small" href="https://play.google.com/store/apps/details?id=com.jwincott.games.ghorofa" target="_blank" rel="noopener">Google Play</a></div>
+    <div class="row"><span id="install-text">Install Ghorofa on this device</span><button id="set-install" class="small" data-t="install">Install</button></div>
+    <div class="row"><span data-t="resetRow">Reset progress and best score</span><button id="set-reset" class="small danger" data-t="reset">Reset</button></div>
+    <p class="credit"><a href="https://jwincott.com" target="_blank" rel="noopener"><img src="assets/jwincott-mark.svg" alt="" width="22" height="21"><span><span data-t="creditA">Ghorofa is a </span><b>Jwincott</b><span data-t="creditB"> game, built in Nairobi.</span></span></a></p>
+    <p class="promise" data-t="promise">Free. No ads. No tracking. Works offline.</p>
+    <p class="promise claude" data-t="builtWithClaude">Built with Claude</p>
+    <p class="legal"><a href="privacy" data-t="privacy">Privacy</a><span aria-hidden="true">·</span><a href="terms" data-t="terms">Terms</a></p>
   </div>
 </div>
+<div id="name-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="name-title">
+  <form class="sheet" id="name-form">
+    <div class="sheet-head">
+      <h2 id="name-title" data-t="nameYourBuilding">Name your building</h2>
+      <button type="button" id="name-close" class="icon-btn" aria-label="Close" data-t-aria="close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="note" data-t="nameHelp">It goes on your site sign and on the picture you share when you finish a district.</p>
+    <input id="name-input" type="text" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done">
+    <div class="name-actions">
+      <button type="button" id="name-random" class="link">🎲 <span data-t="anotherName">Another name</span></button>
+      <button type="submit" class="primary" data-t="save">Save</button>
+    </div>
+  </form>
+</div>
+<script src="i18n.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

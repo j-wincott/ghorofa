@@ -2,6 +2,11 @@
 (() => {
   'use strict';
 
+  // words come from i18n.js; `tr` because `t` is a common local name in this file
+  const I18N = window.GhorofaI18n;
+  const tr = I18N.t, num = I18N.num;
+  const trickName = (k) => tr('trick_' + k), trickDesc = (k) => tr('trickDesc_' + k);
+
   const COLS = 10;
   const ROWS = 18;
   const RUBBLE = 10;
@@ -42,14 +47,14 @@
 
   // idle range in seconds, warning and active time in ms
   const TRICKS = {
-    kanjo:      { idle: [12, 20], warn: 1600, active: 12000, name: 'Kanjo', desc: 'Marks a column illegal, then demolishes what you built there.' },
-    matatu:     { idle: [9, 15],  warn: 1200, active: 450,   name: 'Matatu', desc: 'Hoots, then shoves your piece one column.' },
-    liar:       { name: 'Wrong material', desc: 'A wobbling Next box is lying to you.' },
-    blackout:   { idle: [13, 20], warn: 1500, active: 7000,  name: 'Blackout', desc: 'Lights out. You only see around your piece.' },
-    flood:      { idle: [15, 22], warn: 2200, active: 600,   name: 'Flood', desc: 'Rain pushes a row of debris up from below.' },
-    roundabout: { idle: [12, 18], warn: 1300, active: 8000,  name: 'Roundabout', desc: 'Left, right and rotation all flip.' },
-    stork:      { idle: [13, 19], warn: 1500, active: 700,   name: 'Marabou stork', desc: 'Steals a block and leaves a hole.' },
-    sinkhole:   { idle: [14, 20], warn: 1800, active: 400,   name: 'Sinkhole', desc: 'One column of ground drops a level.' },
+    kanjo:      { idle: [12, 20], warn: 1600, active: 12000 },
+    matatu:     { idle: [9, 15],  warn: 1200, active: 450 },
+    liar:       {},
+    blackout:   { idle: [13, 20], warn: 1500, active: 7000 },
+    flood:      { idle: [15, 22], warn: 2200, active: 600 },
+    roundabout: { idle: [12, 18], warn: 1300, active: 8000 },
+    stork:      { idle: [13, 19], warn: 1500, active: 700 },
+    sinkhole:   { idle: [14, 20], warn: 1800, active: 400 },
   };
   const TIMED = Object.keys(TRICKS).filter((k) => TRICKS[k].idle);
 
@@ -57,48 +62,39 @@
     {
       name: 'CBD', target: 6, drop: 800, cheap: 0.10, tricks: ['kanjo'],
       sky: ['#f7b267', '#f27059', '#6d3b6e'], facade: '#d9c8a0',
-      intro: 'Finish 6 floors.\n\nKanjo will mark a column as illegal. Anything you build there gets demolished unless you finish that floor in time.\n\nPale blocks are cheap cement: they leave rubble behind.',
     },
     {
       name: 'Thika Road', target: 7, drop: 700, cheap: 0.13, tricks: ['matatu'],
       sky: ['#9ad1ff', '#5b8fd6', '#2c3e73'], facade: '#c9d3da',
-      intro: 'Finish 7 floors.\n\nWhen you hear the hoot, a matatu is about to swerve through and shove your piece one column.',
     },
     {
       name: 'Eastleigh', target: 8, drop: 620, cheap: 0.16, tricks: ['liar', 'kanjo'],
       sky: ['#ffd27a', '#e0803c', '#4a2c4f'], facade: '#e3b98a',
-      intro: 'Finish 8 floors.\n\nThe fundi sometimes brings the wrong material. If the Next box is wobbling, do not trust it.\n\nKanjo is back too.',
     },
     {
       name: 'Upper Hill', target: 8, drop: 580, cheap: 0.16, tricks: ['blackout', 'matatu'], night: true,
       sky: ['#1d2b53', '#2a2a5a', '#0c0c1e'], facade: '#9fb4c7',
-      intro: 'Finish 8 floors.\n\nThe power keeps going. During a blackout you can only see the area around your falling piece.\n\nMatatus still pass here.',
     },
     {
       name: 'Mombasa Road', target: 9, drop: 560, cheap: 0.17, tricks: ['flood', 'kanjo'],
       sky: ['#7f8c9b', '#566273', '#2b3340'], facade: '#b9b3a6',
-      intro: 'Finish 9 floors.\n\nIt is raining. Each flood pushes a row of debris up from the bottom, so do not build too high.',
     },
     {
       name: 'Globe Roundabout', target: 9, drop: 540, cheap: 0.17, tricks: ['roundabout', 'liar'],
       sky: ['#ffc38a', '#c86b8a', '#3c2a5e'], facade: '#d4a5a5',
-      intro: 'Finish 9 floors.\n\nEvery time you enter the roundabout, left, right and rotation all flip for a few seconds.',
     },
     {
       name: 'Gikomba', target: 10, drop: 520, cheap: 0.2, tricks: ['stork', 'matatu'],
       sky: ['#bfe3ff', '#7fb4e0', '#3d5a80'], facade: '#c7a57a',
-      intro: 'Finish 10 floors.\n\nA marabou stork is watching the site. It will swoop in, steal a block and leave a hole.',
     },
     {
       name: 'Westlands', target: 10, drop: 500, cheap: 0.2, tricks: ['sinkhole', 'blackout', 'kanjo'], night: true,
       sky: ['#3a1c5a', '#1f1b4d', '#0a0a1c'], facade: '#8fa3c9',
-      intro: 'Finish 10 floors.\n\nThe ground is not solid. A sinkhole drops one whole column by a level.\n\nBlackouts and kanjo too. Good luck.',
     },
     {
       name: 'Nairobi Nzima', target: Infinity, drop: 620, cheap: 0.2, endless: true, night: true,
       tricks: ['kanjo', 'matatu', 'liar', 'blackout', 'flood', 'roundabout', 'stork', 'sinkhole'],
       sky: ['#2a2a5a', '#1b1b3d', '#0c0c1e'], facade: '#c5a46d',
-      intro: 'Endless night shift. Every trick in the city, and it only gets faster.\n\nHow tall can you go?',
     },
   ];
 
@@ -130,8 +126,20 @@
   const relaxed = () => settings.pace === 'relaxed';
   const LOCK_DELAY = 500;   // ms a landed piece can still be slid or turned
   const LOCK_MOVES = 12;    // how many times moving it can restart that timer
+  // these match the Android app (src/engine/game.js in ghorofa-android)
+  const STING_CHANCE = 0.25; // how often a bribe turns out to be an undercover sting
+  const STING_FINE = 250;    // points lost to a sting, on top of the floor
+  const CELEBRATE_MS = 700;
+  const LIFT_MS = 1500;      // the crane carries each finished floor onto the building
+  const LIFT_HOLD_MS = 450;  // after landing, the slab fades into the new storey drawn underneath
   let best = store.get('best', 0);
   let unlocked = store.get('unlocked', 0);
+  let penthouses = store.get('penthouses', 0);
+  // every player starts with a random building name; they can change it from the menu
+  let buildingName = store.get('name', '');
+  if (!buildingName) { buildingName = I18N.randomBuildingName(); store.set('name', buildingName); }
+  const langChosen = store.get('lang', null);
+  I18N.setLang(langChosen || I18N.pickLang());
 
   // ---------- state ----------
   let S = 24;            // cell size in device pixels
@@ -145,7 +153,10 @@
   let shake = 0, shakeFor = 1, shaking = false;
   let lockT = 0, lockMoves = 0;
   let lastKey = null, sameCount = 0;
-  let kkReady = false;
+  let kkReady = false, kkOnSite = false;
+  let lift = null;        // { rows, top, n, floorsAfter, t } while the crane carries a finished floor
+  let celebration = null; // { n, t } after two or more floors at once
+  let signName = '';      // what the site sign says; empty means the Jwincott board
 
   const D = () => DISTRICTS[level];
   const has = (t) => D().tricks.includes(t);
@@ -235,6 +246,11 @@
     squawk: () => { beep(700, 0.12, 'sawtooth', 0.08, -300); beep(620, 0.16, 'sawtooth', 0.08, -280, 0.15); },
     spin: () => { beep(300, 0.3, 'sine', 0.09, 500); beep(800, 0.3, 'sine', 0.09, -500, 0.3); },
     crack: () => { beep(160, 0.08, 'square', 0.1, -80); beep(120, 0.08, 'square', 0.1, -60, 0.12); beep(80, 0.3, 'sawtooth', 0.1, -40, 0.25); },
+    clear: (n) => {
+      const notes = [523, 659, 784, 1047, 1319];
+      for (let i = 0; i < n; i++) beep(notes[i], 0.22 + i * 0.04, 'square', 0.07, 0, i * 0.07);
+      if (n >= 4) [1047, 1319, 1568, 2093].forEach((f, i) => beep(f, 0.18, 'triangle', 0.08, 0, 0.35 + i * 0.09));
+    },
     win: () => { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.16, 'square', 0.08, 0, i * 0.1)); },
   };
   // Android vibrates through navigator.vibrate. iPhones do not support it, but
@@ -279,9 +295,9 @@
     const secs = (t) => Math.ceil(t / 1000) + 's';
     const playing = inGame();
     if (playing) {
-      if (T.roundabout.phase === 'active') parts.push('Controls reversed ' + secs(T.roundabout.t));
-      if (T.blackout.phase === 'active') parts.push('Blackout ' + secs(T.blackout.t));
-      if (T.kanjo.phase === 'active') parts.push('Kanjo · column ' + (T.kanjo.col + 1) + ' · ' + secs(T.kanjo.t));
+      if (T.roundabout.phase === 'active') parts.push(tr('bannerReversed', { s: secs(T.roundabout.t) }));
+      if (T.blackout.phase === 'active') parts.push(tr('bannerBlackout', { s: secs(T.blackout.t) }));
+      if (T.kanjo.phase === 'active') parts.push(tr('bannerKanjo', { c: T.kanjo.col + 1, s: secs(T.kanjo.t) }));
     }
     const text = parts.join('  ·  ');
     if (text !== bannerText) {
@@ -289,23 +305,26 @@
       bannerEl.textContent = text;
       bannerEl.className = text ? 'show' : '';
     }
-    // the bribe button only lights up when there is somebody to bribe
-    const ready = playing && T.kanjo.phase !== 'idle' && kitu > 0;
+    // the bribe button pops in only while a kanjo is on site, and pulses when you can pay
+    const onSite = playing && T.kanjo.phase !== 'idle';
+    if (onSite !== kkOnSite) { kkOnSite = onSite; kkBtn.classList.toggle('onsite', onSite); kkBtn.tabIndex = onSite ? 0 : -1; }
+    const ready = onSite && kitu > 0;
     if (ready !== kkReady) { kkReady = ready; kkBtn.classList.toggle('ready', ready); }
   }
   function updateHud() {
     const d = D();
     el('district').textContent = d.name;
-    el('level-no').textContent = d.endless ? 'Endless' : 'District ' + (level + 1) + ' of ' + (DISTRICTS.length - 1);
-    el('floors').textContent = d.endless ? totalFloors + ' floors' : floors + ' / ' + d.target + ' floors';
+    el('level-no').textContent = d.endless ? tr('endless') : tr('districtOf', { i: level + 1, n: DISTRICTS.length - 1 });
+    el('floors').textContent = d.endless ? tr('floorsN', { n: totalFloors }) : tr('floorsOf', { a: floors, b: d.target });
     el('floor-bar').style.width = (d.endless ? 100 : Math.min(100, (floors / d.target) * 100)) + '%';
-    el('score').textContent = score.toLocaleString();
-    el('best').textContent = Math.max(best, score).toLocaleString();
+    el('score').textContent = num(score);
+    el('best').textContent = num(Math.max(best, score));
     el('kitu').textContent = '●'.repeat(kitu) + '○'.repeat(3 - kitu);
+    el('kitu').title = tr('kituOf', { n: kitu });
   }
   function updateHazards() {
-    el('hazards').innerHTML = D().tricks.slice(0, 4).map((t) => '<li><b>' + TRICKS[t].name + '</b>' + TRICKS[t].desc + '</li>').join('')
-      + (D().tricks.length > 4 ? '<li><b>…and everything else</b></li>' : '');
+    el('hazards').innerHTML = D().tricks.slice(0, 4).map((t) => '<li><b>' + trickName(t) + '</b>' + trickDesc(t) + '</li>').join('')
+      + (D().tricks.length > 4 ? '<li><b>' + tr('andEverything') + '</b></li>' : '');
   }
 
   // ---------- sprites ----------
@@ -639,10 +658,10 @@
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.font = '800 ' + Math.round(bh * 0.4) + 'px system-ui, sans-serif';
-      g.fillText('JWINCOTT', bx + bw / 2, by + bh * 0.42, bw * 0.86);
+      g.fillText(signName ? signName.toUpperCase() : 'JWINCOTT', bx + bw / 2, by + bh * 0.42, bw * 0.86);
       g.fillStyle = BRAND.cream;
       g.font = '600 ' + Math.round(bh * 0.2) + 'px system-ui, sans-serif';
-      g.fillText('DEVELOPERS', bx + bw / 2, by + bh * 0.76, bw * 0.8);
+      g.fillText(signName ? tr('signSub') : 'DEVELOPERS', bx + bw / 2, by + bh * 0.76, bw * 0.8);
     }
   }
   function storeyHeight(w, room, n, target) {
@@ -654,6 +673,7 @@
   function renderScene() {
     if (!sprites.length || !scene.width) return;
     const W = scene.width, H = scene.height, d = D();
+    signName = buildingName;
     const k = W / Math.max(1, window.innerWidth);
     const r = canvas.getBoundingClientRect();
     const baseY = Math.min(H, Math.round(r.bottom * k));
@@ -782,8 +802,8 @@
     piece = { key: next.key, m, x: ((COLS - m.length) / 2) | 0, y: -top, mat: sh.mat, cheap: next.cheap };
     makeNext();
     dropAcc = 0; lockT = 0; lockMoves = 0;
-    if (lied) toast('Fundi brought the wrong material!', true);
-    if (collides(piece.m, piece.x, piece.y)) gameOver('The site is full.');
+    if (lied) toast(tr('wrongMaterial'), true);
+    if (collides(piece.m, piece.x, piece.y)) gameOver('overFull');
   }
 
   // ---------- core rules ----------
@@ -853,7 +873,7 @@
     sfx.lock();
     buzz(14);
     piece = null;
-    if (above) { gameOver('You built past the top.'); return; }
+    if (above) { gameOver('overTop'); return; }
     chain = 0;
     checkFloors();
   }
@@ -861,6 +881,16 @@
     fullRows = [];
     for (let y = 0; y < ROWS; y++) if (grid[y].every(Boolean)) fullRows.push(y);
     if (fullRows.length) {
+      // the crane's hook comes down while the finished floor flashes, then takes it away;
+      // cheap cement stays behind as rubble
+      landLift();
+      lift = {
+        rows: fullRows.map((y) => grid[y].map((c) => (c && !c.cheap ? c.mat : -1))),
+        top: fullRows[0],
+        n: fullRows.length,
+        floorsAfter: (D().endless ? totalFloors : floors) + fullRows.length,
+        t: 0,
+      };
       state = 'flash';
       phaseT = 200;
       sfx.floor(chain);
@@ -890,19 +920,30 @@
     floors += n;
     totalFloors += n;
     score += 100 * n * n * (chain + 1);
+    // several floors at once get their own name, sound, shake and reward
+    const tier = tr('clear' + Math.min(n, 4));
+    if (n >= 3 && kitu < 3) kitu++;
+    if (n === 4) { penthouses++; store.set('penthouses', penthouses); }
     if (chain >= 1) {
-      toast('Chain collapse x' + (chain + 1) + '!');
+      toast((n > 1 ? tier + ' ' : '') + tr('chain', { n: chain + 1 }));
       if (kitu < 3) { kitu++; sfx.coin(); }
+    } else if (n > 1) {
+      toast(n >= 3 ? tr('tierKitu', { tier }) : tier);
     } else if (rubbleLeft) {
-      toast('Cheap cement! Rubble left behind', true);
+      toast(tr('cheap'), true);
     }
-    addShake(160 + chain * 80);
-    buzz(30 + chain * 20);
+    if (n > 1) { sfx.clear(n); celebration = { n, t: CELEBRATE_MS }; }
+    addShake(160 + chain * 80 + (n - 1) * 90);
+    buzz(30 + chain * 20 + (n - 1) * 25);
     sfx.rumble();
-    renderScene();
-    updateHud();
+    updateHud(); // the city redraws when the crane lands the floor
     state = 'collapse';
     phaseT = 0;
+  }
+  // the floor is on the building: redraw the city with it
+  function landLift() {
+    if (lift && lift.t < LIFT_MS) renderScene();
+    lift = null;
   }
   function collapseStep() {
     let moved = false;
@@ -970,24 +1011,24 @@
       case 'kanjo':
         t.col = (Math.random() * COLS) | 0;
         sfx.whistle();
-        toast('Kanjo is coming! Column ' + (t.col + 1), true);
+        toast(tr('kanjoComing', { c: t.col + 1 }), true);
         break;
       case 'matatu':
         t.dir = Math.random() < 0.5 ? -1 : 1;
         sfx.hoot();
-        toast(t.dir > 0 ? 'Matatu! Shoving right  →' : '←  Matatu! Shoving left', true);
+        toast(tr(t.dir > 0 ? 'matatuRight' : 'matatuLeft'), true);
         break;
       case 'blackout':
         sfx.zap();
-        toast('Lights are flickering…', true);
+        toast(tr('flicker'), true);
         break;
       case 'flood':
         sfx.thunder();
-        toast('Heavy rain! Flood rising', true);
+        toast(tr('rain'), true);
         break;
       case 'roundabout':
         sfx.spin();
-        toast('Roundabout ahead! Controls will flip', true);
+        toast(tr('roundaboutAhead'), true);
         break;
       case 'stork': {
         const spots = [], tops = [];
@@ -1003,7 +1044,7 @@
         const pick = pool[(Math.random() * pool.length) | 0];
         t.x = pick[0]; t.y = pick[1];
         sfx.squawk();
-        toast('A marabou stork is eyeing your site!', true);
+        toast(tr('storkEye'), true);
         break;
       }
       case 'sinkhole': {
@@ -1011,7 +1052,7 @@
         if (!cols.length) return false;
         t.col = cols[(Math.random() * cols.length) | 0];
         sfx.crack();
-        toast('Ground cracking under column ' + (t.col + 1), true);
+        toast(tr('groundCrack', { c: t.col + 1 }), true);
         break;
       }
       default: break;
@@ -1028,10 +1069,10 @@
         buzz(25);
         break;
       case 'blackout':
-        toast('KPLC blackout!', true);
+        toast(tr('blackoutOn'), true);
         break;
       case 'flood': {
-        if (grid[0].some(Boolean)) { gameOver('The flood pushed the site over the top.'); return; }
+        if (grid[0].some(Boolean)) { gameOver('overFlood'); return; }
         grid.shift();
         const gap = (Math.random() * COLS) | 0, row = [];
         for (let x = 0; x < COLS; x++) row.push(x === gap ? null : { mat: MUD, cheap: false, illegal: false, loose: false });
@@ -1043,7 +1084,7 @@
         break;
       }
       case 'roundabout':
-        toast('Controls reversed!', true);
+        toast(tr('reversed'), true);
         break;
       case 'stork': {
         let y = Math.max(0, t.y);
@@ -1053,7 +1094,7 @@
         t.mat = grid[y][t.x].mat;
         grid[y][t.x] = null;
         sfx.squawk();
-        toast('The stork stole a block!', true);
+        toast(tr('storkStole'), true);
         break;
       }
       case 'sinkhole': {
@@ -1062,7 +1103,7 @@
         sfx.demolish();
         addShake(220);
         buzz(50);
-        toast('Sinkhole! Column ' + (t.col + 1) + ' dropped', true);
+        toast(tr('sinkholeDrop', { c: t.col + 1 }), true);
         break;
       }
       default: break;
@@ -1070,8 +1111,8 @@
   }
   function trickEnd(k) {
     if (k === 'kanjo') demolish();
-    else if (k === 'blackout') toast('Stima imerudi! Power is back');
-    else if (k === 'roundabout') toast('Out of the roundabout');
+    else if (k === 'blackout') toast(tr('powerBack'));
+    else if (k === 'roundabout') toast(tr('roundaboutOut'));
   }
   function demolish() {
     let n = 0;
@@ -1079,18 +1120,32 @@
       const c = grid[y][x];
       if (c && c.illegal) { grid[y][x] = null; n++; }
     }
-    if (n) { sfx.demolish(); addShake(200); buzz(50); toast('Kanjo demolished ' + n + ' block' + (n > 1 ? 's' : '') + '!', true); }
+    if (n) { sfx.demolish(); addShake(200); buzz(50); toast(n > 1 ? tr('demolishedN', { n }) : tr('demolished1'), true); }
   }
   function bribe() {
     if (state !== 'play') return;
     const k = T.kanjo;
-    if (k.phase === 'idle') { toast('Nobody to bribe right now'); return; }
-    if (kitu <= 0) { toast('No kitu kidogo left!', true); return; }
+    if (k.phase === 'idle') { toast(tr('noBribe')); return; }
+    if (kitu <= 0) { toast(tr('noKitu'), true); return; }
     kitu--;
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (grid[y][x]) grid[y][x].illegal = false;
     k.phase = 'idle'; k.t = idleTime('kanjo') + 4000;
-    sfx.coin();
-    toast('Kitu kidogo paid. Kanjo has left');
+    // Bribery is a gamble: sometimes it was an undercover sting, and the fine
+    // costs you a finished floor. The kanjo still leaves.
+    if (Math.random() < STING_CHANCE) {
+      floors = Math.max(0, floors - 1);
+      totalFloors = Math.max(0, totalFloors - 1);
+      score = Math.max(0, score - STING_FINE);
+      sfx.demolish();
+      addShake(220);
+      buzz(60);
+      toast(tr('sting'), true);
+      landLift();
+      renderScene();
+    } else {
+      sfx.coin();
+      toast(tr('paid'));
+    }
     updateHud();
   }
 
@@ -1099,9 +1154,29 @@
     overlay.classList.add('hidden');
     document.body.classList.remove('overlay-open');
   }
-  function showOverlay(o) {
+  // An overlay is a function, so its words follow the language when it changes.
+  let overlayFn = null;
+  function showOverlay(fn) { overlayFn = fn; renderOverlay(fn(), true); }
+  function renderOverlay(o, fresh) {
     overlay.dataset.kind = o.kind || '';
     el('ov-logo').hidden = !o.logo;
+    el('ov-name').hidden = !o.name;
+    el('ov-name-text').textContent = buildingName + '  ✎';
+    el('ov-name').setAttribute('aria-label', tr('renameBuilding', { n: buildingName }));
+    el('ov-share').hidden = !o.share;
+    const langs = el('ov-langs');
+    langs.innerHTML = '';
+    if (o.langs) {
+      for (const [code, label] of I18N.LANGS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(code === I18N.getLang()));
+        b.textContent = label;
+        b.addEventListener('click', () => setLanguage(code));
+        langs.appendChild(b);
+      }
+    }
     el('ov-eyebrow').textContent = o.eyebrow || '';
     el('ov-title').textContent = o.title;
     el('ov-text').textContent = o.text || '';
@@ -1116,7 +1191,7 @@
         const li = document.createElement('li'), b = document.createElement('button');
         li.className = i < unlocked ? 'done' : i === unlocked ? 'current' : 'locked';
         b.disabled = i > unlocked;
-        b.innerHTML = '<span class="rn">' + d.name + '</span><span class="rm">' + (d.endless ? 'Endless' : d.target + ' floors') + '</span>';
+        b.innerHTML = '<span class="rn">' + d.name + '</span><span class="rm">' + (d.endless ? tr('endless') : tr('floorsN', { n: d.target })) + '</span>';
         b.addEventListener('click', () => { initAudio(); score = 0; totalFloors = 0; kitu = 1; level = i; showIntro(); });
         li.appendChild(b);
         route.appendChild(li);
@@ -1124,41 +1199,51 @@
     }
     overlay.classList.remove('hidden');
     document.body.classList.add('overlay-open');
-    overlay.scrollTop = 0;
+    if (fresh) overlay.scrollTop = 0;
     const cur = route.querySelector('.current');
     if (cur) route.scrollTop = Math.max(0, cur.offsetTop - route.offsetTop - 60);
     refreshInstall();
   }
+  // first visit: choose a language, with the browser's already selected
+  function showLanguagePicker() {
+    state = 'lang';
+    piece = null;
+    showOverlay(() => ({ kind: 'lang', logo: true, eyebrow: tr('chooseLanguage'), title: 'Ghorofa', langs: true, btn: tr('continue') }));
+  }
   function showMenu() {
     state = 'menu';
     piece = null;
-    showOverlay({
+    showOverlay(() => ({
       kind: 'menu',
       logo: true,
-      eyebrow: best ? 'Best score ' + best.toLocaleString() : 'Build Nairobi, one floor at a time',
+      eyebrow: best
+        ? tr('bestScore', { n: num(best) }) + (penthouses ? ' · ' + (penthouses > 1 ? tr('penthousesN', { n: penthouses }) : tr('penthouses1')) : '')
+        : tr('tagline'),
       title: 'Ghorofa',
-      text: unlocked > 0 ? '' : 'Stack materials, finish floors, and watch them collapse into place. Nairobi will not make it easy.',
+      name: true,
+      text: unlocked > 0 ? '' : tr('menuText'),
       route: true,
-      btn: unlocked > 0 ? 'Continue in ' + DISTRICTS[Math.min(unlocked, DISTRICTS.length - 1)].name : 'Start building',
-    });
+      btn: unlocked > 0 ? tr('continueIn', { d: DISTRICTS[Math.min(unlocked, DISTRICTS.length - 1)].name }) : tr('startBuilding'),
+    }));
   }
   function showIntro() {
     state = 'intro';
     piece = null;
     grid = null;
     floors = 0;
+    lift = null; celebration = null;
     resetTricks();
     updateHud();
     updateHazards();
     renderScene();
-    showOverlay({
-      eyebrow: D().endless ? 'Endless mode' : 'District ' + (level + 1) + ' of ' + (DISTRICTS.length - 1),
+    showOverlay(() => ({
+      eyebrow: D().endless ? tr('endlessMode') : tr('districtOf', { i: level + 1, n: DISTRICTS.length - 1 }),
       title: D().name,
-      text: D().intro,
-      list: D().endless ? [] : D().tricks.map((t) => [TRICKS[t].name, TRICKS[t].desc]),
-      btn: 'Start building',
-      btn2: 'Back to menu',
-    });
+      text: tr('intro' + level),
+      list: D().endless ? [] : D().tricks.map((t) => [trickName(t), trickDesc(t)]),
+      btn: tr('startBuilding'),
+      btn2: tr('backToMenu'),
+    }));
   }
   function startLevel() {
     floors = 0;
@@ -1166,6 +1251,7 @@
     for (let y = 0; y < ROWS; y++) grid.push(new Array(COLS).fill(null));
     kitu = Math.max(kitu, 1);
     lastKey = null; sameCount = 0;
+    lift = null; celebration = null;
     resetTricks();
     renderScene();
     makeNext();
@@ -1187,34 +1273,40 @@
     renderScene();
     sfx.win();
     buzz(80);
-    showOverlay({
-      eyebrow: 'Handed over to Jwincott',
-      title: D().name + ' done',
-      list: [['Handover bonus', '+' + bonus], ['Score', score.toLocaleString()], ['Next plot', DISTRICTS[level + 1].name]],
-      btn: 'Next plot',
-      btn2: 'Back to menu',
-    });
+    lastRun = { floors: floors, finished: true };
+    showOverlay(() => ({
+      kind: 'levelup',
+      eyebrow: tr('handedOver'),
+      title: tr('districtDone', { d: D().name }),
+      list: [[tr('handoverBonus'), '+' + num(bonus)], [tr('score'), num(score)], [tr('nextPlot'), DISTRICTS[level + 1].name]],
+      share: true,
+      btn: tr('nextPlot'),
+      btn2: tr('backToMenu'),
+    }));
   }
-  function gameOver(reason) {
+  function gameOver(reasonKey) {
     state = 'over';
+    lastRun = { floors: D().endless ? totalFloors : floors, finished: false };
     piece = null;
     sfx.over();
     buzz(120);
     addShake(320);
     saveBest();
     updateHud();
-    showOverlay({
-      eyebrow: reason,
-      title: 'Jengo limeanguka!',
-      list: [['District', D().name], ['Floors built', totalFloors], ['Score', score.toLocaleString()], ['Best', best.toLocaleString()]],
-      btn: 'Try ' + D().name + ' again',
-      btn2: 'Back to menu',
-    });
+    showOverlay(() => ({
+      kind: 'over',
+      eyebrow: tr(reasonKey),
+      title: tr('jengo'),
+      list: [[tr('district'), D().name], [tr('floorsBuilt'), totalFloors], [tr('score'), num(score)], [tr('best'), num(best)]],
+      share: true,
+      btn: tr('tryAgain', { d: D().name }),
+      btn2: tr('backToMenu'),
+    }));
   }
   function pause() {
     if (state !== 'play') return;
     state = 'paused';
-    showOverlay({ eyebrow: D().name, title: 'Paused', text: 'Tea break.', btn: 'Resume', btn2: 'Quit to menu' });
+    showOverlay(() => ({ eyebrow: D().name, title: tr('paused'), text: tr('teaBreak'), btn: tr('resume'), btn2: tr('quitToMenu') }));
   }
   function resume() {
     if (state !== 'paused') return;
@@ -1223,7 +1315,8 @@
   }
   el('ov-btn').addEventListener('click', () => {
     initAudio();
-    if (state === 'menu') { score = 0; totalFloors = 0; kitu = 1; level = Math.min(unlocked, DISTRICTS.length - 1); showIntro(); }
+    if (state === 'lang') { store.set('lang', I18N.getLang()); showMenu(); }
+    else if (state === 'menu') { score = 0; totalFloors = 0; kitu = 1; level = Math.min(unlocked, DISTRICTS.length - 1); showIntro(); }
     else if (state === 'over') { score = 0; totalFloors = 0; kitu = 1; showIntro(); }
     else if (state === 'intro') startLevel();
     else if (state === 'levelup') { level++; showIntro(); }
@@ -1244,6 +1337,7 @@
     el('set-vibrate').checked = settings.vibrate;
     el('set-buttons').value = settings.buttons;
     el('set-pace').value = settings.pace;
+    el('set-lang').value = I18N.getLang();
     el('vibrate-note').hidden = canVibrate || IOS;
   }
   function openSettings() { pause(); syncSettingsUi(); refreshInstall(); modal.classList.remove('hidden'); }
@@ -1264,15 +1358,133 @@
   el('set-shake').addEventListener('change', (e) => { settings.shake = e.target.checked; saveSettings(); addShake(260); });
   el('set-pace').addEventListener('change', (e) => { settings.pace = e.target.value; saveSettings(); });
   el('set-vibrate').addEventListener('change', (e) => { settings.vibrate = e.target.checked; saveSettings(); buzz(30); });
+  el('set-lang').addEventListener('change', (e) => setLanguage(e.target.value));
   el('set-buttons').addEventListener('change', (e) => { settings.buttons = e.target.value; saveSettings(); resize(); });
   el('set-reset').addEventListener('click', () => {
-    if (!window.confirm('Reset unlocked districts and best score?')) return;
-    best = 0; unlocked = 0;
-    store.set('best', 0); store.set('unlocked', 0);
+    if (!window.confirm(tr('resetConfirm'))) return;
+    best = 0; unlocked = 0; penthouses = 0;
+    store.set('best', 0); store.set('unlocked', 0); store.set('penthouses', 0);
     closeSettings();
     showMenu();
     updateHud();
   });
+
+  // ---------- language ----------
+  // the words written into index.html: data-t for text, data-t-html for markup, data-t-aria for labels
+  function applyTexts() {
+    for (const n of document.querySelectorAll('[data-t]')) n.textContent = tr(n.dataset.t);
+    for (const n of document.querySelectorAll('[data-t-html]')) n.innerHTML = tr(n.dataset.tHtml);
+    for (const n of document.querySelectorAll('[data-t-aria]')) n.setAttribute('aria-label', tr(n.dataset.tAria));
+  }
+  function setLanguage(code) {
+    I18N.setLang(code);
+    if (state !== 'lang') store.set('lang', I18N.getLang());
+    applyTexts();
+    updateHud();
+    updateHazards();
+    renderScene();
+    syncSettingsUi();
+    if (overlayFn && !overlay.classList.contains('hidden')) renderOverlay(overlayFn(), false);
+  }
+
+  // ---------- your building ----------
+  const nameModal = el('name-modal'), nameInput = el('name-input');
+  function openName() { nameInput.value = buildingName; nameModal.classList.remove('hidden'); nameInput.focus(); nameInput.select(); }
+  function closeName() { nameModal.classList.add('hidden'); }
+  el('ov-name').addEventListener('click', openName);
+  el('name-close').addEventListener('click', closeName);
+  nameModal.addEventListener('click', (e) => { if (e.target === nameModal) closeName(); });
+  el('name-random').addEventListener('click', () => { nameInput.value = I18N.randomBuildingName(); nameInput.focus(); });
+  el('name-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    // an empty name gets a fresh random one, so the sign is never blank
+    buildingName = nameInput.value.replace(/\s+/g, ' ').trim().slice(0, 24) || I18N.randomBuildingName();
+    store.set('name', buildingName);
+    closeName();
+    renderScene();
+    if (overlayFn) renderOverlay(overlayFn(), false);
+  });
+
+  // ---------- the picture you share ----------
+  // 1080 x 1350 (4:5): your building standing in its district, with its name and score
+  let lastRun = { floors: 0, finished: false };
+  function renderCard() {
+    const W = 1080, H = 1350, d = D(), built = lastRun.floors;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const baseY = H * 0.78;
+    drawSky(g, W, H, d);
+    drawSkyline(g, W, baseY, H, d);
+    g.fillStyle = '#1c1f25';
+    g.fillRect(0, baseY, W, H - baseY);
+    g.fillStyle = 'rgba(255,255,255,.1)';
+    g.fillRect(0, baseY, W, 2);
+    const target = isFinite(d.target) ? d.target : Math.max(built, 1);
+    const w = W * 0.3;
+    signName = buildingName;
+    drawBuilding(g, W * 0.5 - w * 0.62, baseY, w, storeyHeight(w, baseY - H * 0.36, built, target), built, d.target, d, true);
+    const top = g.createLinearGradient(0, 0, 0, H * 0.4);
+    top.addColorStop(0, 'rgba(8,14,24,.92)');
+    top.addColorStop(1, 'rgba(8,14,24,0)');
+    g.fillStyle = top;
+    g.fillRect(0, 0, W, H * 0.4);
+    const font = (wt, px) => wt + ' ' + px + 'px system-ui, -apple-system, "Segoe UI", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillStyle = BRAND.gold;
+    g.font = font(700, 30);
+    g.fillText(tr('cardTop'), W / 2, 84, W * 0.9);
+    g.fillStyle = BRAND.cream;
+    g.font = font(800, 92);
+    g.fillText(buildingName, W / 2, 196, W * 0.9);
+    g.fillStyle = 'rgba(245,242,235,.8)';
+    g.font = font(600, 40);
+    g.fillText(cardWhat(), W / 2, 276, W * 0.9);
+    const fy = baseY + (H - baseY) / 2;
+    g.textAlign = 'left';
+    g.fillStyle = BRAND.gold;
+    g.font = font(800, 64);
+    g.fillText(num(score), 64, fy - 22, W * 0.5);
+    g.fillStyle = 'rgba(245,242,235,.7)';
+    g.font = font(600, 28);
+    g.fillText(tr('points'), 64, fy + 30);
+    g.textAlign = 'right';
+    g.fillStyle = BRAND.cream;
+    g.font = font(700, 34);
+    g.fillText(tr('canYou'), W - 64, fy - 18, W * 0.45);
+    g.fillStyle = 'rgba(245,242,235,.7)';
+    g.font = font(600, 28);
+    g.fillText(tr('freeOnWeb'), W - 64, fy + 28, W * 0.48);
+    return c;
+  }
+  function cardWhat() {
+    const d = D();
+    if (d.endless) return tr('cardEndless', { n: lastRun.floors });
+    return lastRun.finished ? tr('cardDone', { n: d.target, d: d.name }) : tr('cardPart', { a: lastRun.floors, b: d.target, d: d.name });
+  }
+  async function shareBuilding() {
+    const url = 'https://ghorofa.vercel.app';
+    const text = tr('shareMsg', { who: buildingName, what: cardWhat(), score: num(score), url });
+    const blob = await new Promise((res) => renderCard().toBlob(res, 'image/png'));
+    const file = blob && new File([blob], 'ghorofa.png', { type: 'image/png' });
+    // phones: the share sheet (WhatsApp, Instagram, …) with the picture and the challenge
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text }); } catch (e) { /* closed */ }
+      return;
+    }
+    // computers: save the picture and copy the message
+    if (blob) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ghorofa-' + buildingName.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+    try { await navigator.clipboard.writeText(text); } catch (e) { /* not allowed */ }
+    toast(tr('shareSaved'));
+  }
+  el('ov-share').addEventListener('click', shareBuilding);
 
   // ---------- install ----------
   // The Android app on Google Play (package com.jwincott.games.ghorofa).
@@ -1290,10 +1502,10 @@
     el('ov-install').hidden = !installEvent || state !== 'menu' || (playShown && /android/i.test(navigator.userAgent));
     el('set-install').hidden = standalone || (ios && !installEvent);
     el('set-install').disabled = !installEvent;
-    el('install-text').textContent = standalone ? 'Ghorofa is installed on this device'
-      : installEvent ? 'Install Ghorofa on this device'
-      : ios ? 'To install on iPhone: tap Share, then "Add to Home Screen"'
-      : 'To install: open the browser menu and choose "Add to Home screen"';
+    el('install-text').textContent = standalone ? tr('installed')
+      : installEvent ? tr('installHere')
+      : ios ? tr('installIos')
+      : tr('installOther');
   }
   async function doInstall() {
     if (!installEvent) return;
@@ -1303,7 +1515,7 @@
     refreshInstall();
   }
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; refreshInstall(); });
-  window.addEventListener('appinstalled', () => { installEvent = null; refreshInstall(); toast('Ghorofa installed'); });
+  window.addEventListener('appinstalled', () => { installEvent = null; refreshInstall(); toast(tr('installedToast')); });
   el('ov-install').addEventListener('click', doInstall);
   el('set-install').addEventListener('click', doInstall);
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
@@ -1327,6 +1539,7 @@
     ' ': 'drop', b: 'bribe', B: 'bribe',
   };
   window.addEventListener('keydown', (e) => {
+    if (!nameModal.classList.contains('hidden')) { if (e.key === 'Escape') closeName(); return; }
     if (!modal.classList.contains('hidden')) { if (e.key === 'Escape') closeSettings(); return; }
     if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { if (state === 'paused') resume(); else pause(); return; }
     if (e.key === 'm' || e.key === 'M') { toggleMute(); return; }
@@ -1411,6 +1624,15 @@
   // ---------- loop ----------
   function update(dt) {
     if (shake > 0) shake -= dt;
+    if (inGame()) {
+      if (celebration && (celebration.t -= dt) <= 0) celebration = null;
+      if (lift) {
+        const before = lift.t;
+        lift.t += dt;
+        if (before < LIFT_MS && lift.t >= LIFT_MS) { renderScene(); sfx.lock(); }
+        if (lift.t >= LIFT_MS + LIFT_HOLD_MS) lift = null;
+      }
+    }
     if (state === 'play') {
       tickTricks(dt);
       if (state !== 'play') return;
@@ -1459,6 +1681,72 @@
     ctx.fillStyle = '#c9b68a';
     ctx.beginPath(); ctx.moveTo(x + u, y - u * 0.4); ctx.lineTo(x + u * 2.1, y); ctx.lineTo(x + u, y - u * 0.1); ctx.fill();
   }
+  // ---------- the crane ----------
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const easeOut = (k) => 1 - (1 - k) * (1 - k);
+  const easeInOut = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+  const lerpRect = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k) });
+  // where your building stands behind the board, in board pixels (phones only; on wide
+  // screens the site is beside the board, so the floor is carried up and away instead)
+  function siteRect(n, target) {
+    if (canvas.getBoundingClientRect().left >= 230) return null;
+    const bw = COLS * S, w = bw * 0.44;
+    return { x: bw * 0.5 - w * 0.62, w, fh: storeyHeight(w, ROWS * S * 0.94, n, target), base: ROWS * S };
+  }
+  function drawLift(L, W) {
+    const p = clamp01(L.t / LIFT_MS);
+    const hold = clamp01((L.t - LIFT_MS) / LIFT_HOLD_MS);
+    const r0 = { x: 0, y: L.top * S, w: W, h: L.n * S };
+    const lifted = { x: W * 0.04, y: r0.y - S * 1.2, w: W * 0.92, h: r0.h * 0.92 };
+    const site = siteRect(L.floorsAfter, D().target);
+    const r1 = site
+      ? { x: site.x, w: site.w, h: L.n * site.fh, y: site.base - L.floorsAfter * site.fh }
+      : { x: W * 0.35, w: W * 0.3, h: L.n * S * 0.4, y: -L.n * S * 2 };
+    const above = site ? { x: r1.x, w: r1.w, h: r1.h, y: Math.max(S * 1.2, Math.min(r1.y - S * 2, lifted.y)) } : r1;
+    let r, fade;
+    if (p < 0.12) { r = r0; fade = 1; }
+    else if (p < 0.28) { r = lerpRect(r0, lifted, easeOut((p - 0.12) / 0.16)); fade = 1; }
+    else if (p < 0.75) {
+      const b = (p - 0.28) / 0.47;
+      r = lerpRect(lifted, above, easeInOut(b));
+      r.x += Math.sin(b * Math.PI * 2) * S * 0.25 * (1 - b); // a little sway on the cable
+      fade = lerp(1, 0.6, easeInOut(b));                      // receding into the background
+    } else { r = lerpRect(above, r1, easeOut((p - 0.75) / 0.25)); fade = 0.6; }
+    if (!site) fade *= 1 - clamp01((p - 0.5) / 0.5);          // gone off the top
+    fade *= 1 - hold;                                         // becomes the storey drawn underneath
+    ctx.globalAlpha = fade;
+    const cw = r.w / COLS, ch = r.h / L.rows.length;
+    for (let i = 0; i < L.rows.length; i++) {
+      const row = L.rows[i];
+      for (let x = 0; x < COLS; x++) if (row[x] >= 0) ctx.drawImage(sprites[row[x]][0], r.x + x * cw, r.y + i * ch, cw + 0.5, ch + 0.5);
+    }
+    // cable, slings and hook, hanging from the crane's trolley above the board
+    const cx = r.x + r.w / 2;
+    const sling = Math.max(S * 0.8, Math.min(r.w * 0.22, S * 2));
+    let hookY;
+    if (p < 0.12) hookY = lerp(-S, r.y - sling, easeOut(p / 0.12));
+    else if (hold > 0) hookY = lerp(r.y - sling, -S, easeInOut(hold));
+    else hookY = r.y - sling;
+    const attached = p >= 0.1 && hold === 0;
+    ctx.globalAlpha = Math.max(fade, hold > 0 ? 0.6 * (1 - hold) : 0);
+    ctx.strokeStyle = '#1f2126';
+    ctx.lineWidth = Math.max(2, S * 0.08);
+    ctx.beginPath();
+    ctx.moveTo(cx, 0); ctx.lineTo(cx, hookY);
+    if (attached) {
+      ctx.moveTo(cx, hookY); ctx.lineTo(r.x + r.w * 0.06, r.y);
+      ctx.moveTo(cx, hookY); ctx.lineTo(r.x + r.w * 0.94, r.y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#e9c33f';
+    ctx.fillRect(cx - S * 0.6, 0, S * 1.2, S * 0.3);
+    ctx.fillRect(cx - S * 0.22, hookY - S * 0.34, S * 0.44, S * 0.34);
+    ctx.fillStyle = '#1f2126';
+    ctx.fillRect(cx - S * 0.22, hookY - S * 0.08, S * 0.44, S * 0.08);
+    ctx.globalAlpha = 1;
+  }
+
   function draw(now) {
     const W = COLS * S, H = ROWS * S;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1518,6 +1806,17 @@
       ctx.fillStyle = 'rgba(255,255,255,' + (0.35 + 0.45 * Math.abs(Math.sin(now / 40))) + ')';
       for (const y of fullRows) ctx.fillRect(0, y * S, W, S);
     }
+    if (celebration) {
+      const k = celebration.t / CELEBRATE_MS;
+      ctx.fillStyle = 'rgba(230,201,143,' + (0.12 + 0.08 * celebration.n) * k + ')';
+      ctx.fillRect(0, 0, W, H);
+      if (celebration.n >= 4) {
+        ctx.strokeStyle = 'rgba(255,236,170,' + 0.9 * k + ')';
+        ctx.lineWidth = S * 0.3;
+        ctx.strokeRect(0, 0, W, H);
+      }
+    }
+    if (lift) drawLift(lift, W);
 
     if (piece) {
       const m = piece.m, spr = sprites[piece.mat][piece.cheap ? 1 : 0];
@@ -1644,11 +1943,12 @@
 
   // ---------- boot ----------
   resetTricks();
+  applyTexts();
   syncSettingsUi();
   resize();
   updateHud();
   updateHazards();
-  showMenu();
+  if (langChosen) showMenu(); else showLanguagePicker();
   requestAnimationFrame((t) => { last = t; frame(t); });
 
   // small hook for testing from the console
@@ -1657,7 +1957,17 @@
     get grid() { return grid; },
     get piece() { return piece; },
     get tricks() { return T; },
-    get info() { return { level, floors, totalFloors, score, kitu, unlocked, S }; },
+    get info() { return { level, floors, totalFloors, score, kitu, unlocked, S, penthouses, buildingName, lang: I18N.getLang() }; },
+    get lift() { return lift; },
+    // fill the bottom rows so the crane can be watched: __ghorofa.demo(2)
+    demo(n = 2) {
+      if (state !== 'play') return;
+      for (let y = ROWS - n; y < ROWS; y++) for (let x = 0; x < COLS; x++) grid[y][x] = { mat: (x + y) % 10, cheap: false, illegal: false, loose: false };
+      piece = null;
+      checkFloors();
+    },
+    bribe, setLanguage,
+    card: () => renderCard().toDataURL('image/png'),
     setLevel(i) { score = 0; totalFloors = 0; kitu = 1; level = i; showIntro(); },
     setFloors(n) { floors = n; totalFloors = n; buildBg(); renderScene(); updateHud(); },
     actions, update, settings, DISTRICTS,
