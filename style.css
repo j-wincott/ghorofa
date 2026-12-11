@@ -302,3 +302,8 @@ body.buttons-on #controls { display: flex; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* privacy and terms links under the credit in Settings */
+.legal { display: flex; justify-content: center; gap: 10px; margin: 4px 0 8px; font-size: 13px; color: var(--muted); }
+.legal a { color: var(--muted); text-decoration: underline; }
+.legal a:hover, .legal a:focus-visible { color: var(--gold-bright); }

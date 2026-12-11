@@ -79,6 +79,10 @@ Most tuning needs no code knowledge. The `TRICKS` and `DISTRICTS` lists at the t
 - **[What would make Ghorofa a game you love?](https://github.com/j-wincott/ghorofa/discussions/1)** Tell us what to fix, add or throw out. No coding needed.
 - **[Wiki](https://github.com/j-wincott/ghorofa/wiki)**: how to play, tips, a Nairobi glossary and the thinking behind the tricks.
 
+## Privacy and terms
+
+Ghorofa collects no personal data. Read the [privacy policy](https://ghorofa.vercel.app/privacy) and the [terms of use](https://ghorofa.vercel.app/terms). They cover both this web game and the [Android app](https://github.com/j-wincott/ghorofa-android).
+
 ## Project documents
 
 - [ROADMAP.md](ROADMAP.md): the plan, and what is open for contributors

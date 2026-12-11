@@ -1,11 +1,14 @@
 /* Ghorofa service worker: fresh from the network when online, cached copy when offline. */
-const CACHE = 'ghorofa-v6';
+const CACHE = 'ghorofa-v7';
 const SHELL = [
   './',
   'index.html',
   'style.css',
   'game.js',
   'manifest.webmanifest',
+  'privacy.html',
+  'terms.html',
+  'legal.css',
   'assets/jwincott-logo.svg',
   'assets/jwincott-mark.svg',
   'assets/icon-192.png',

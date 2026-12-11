@@ -1,0 +1,31 @@
+/* Ghorofa — the privacy and terms pages. Plain reading pages, in the game's colours. */
+:root {
+  --navy: #14243a;
+  --navy-deep: #0c1726;
+  --line: rgba(245, 242, 235, .16);
+  --cream: #f5f2eb;
+  --muted: rgba(245, 242, 235, .72);
+  --gold: #c5a46d;
+  --gold-bright: #e6c98f;
+  --display: "Avenir Next", "Segoe UI", ui-sans-serif, system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--navy-deep); color: var(--cream); font-family: var(--display); -webkit-text-size-adjust: 100%; }
+body { margin: 0; line-height: 1.6; }
+main { max-width: 680px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 22px 64px; }
+a { color: var(--gold-bright); }
+a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 36px; }
+.top img { height: 36px; width: auto; display: block; }
+.back { font-weight: 700; text-decoration: none; white-space: nowrap; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-bright); margin: 0 0 6px; }
+h1 { font-size: clamp(32px, 7vw, 44px); line-height: 1.1; letter-spacing: -.01em; margin: 0 0 10px; }
+.updated { color: var(--muted); font-size: 14px; margin: 0 0 28px; }
+.summary { background: var(--navy); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 12px; padding: 16px 18px; margin: 0 0 32px; }
+.summary p { margin: 0; }
+h2 { font-size: 20px; margin: 36px 0 8px; padding-top: 20px; border-top: 1px solid var(--line); }
+p, li { color: var(--muted); font-size: 16px; }
+strong { color: var(--cream); }
+ul { padding-left: 20px; margin: 8px 0 16px; }
+li { margin: 4px 0; }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 18px; }
