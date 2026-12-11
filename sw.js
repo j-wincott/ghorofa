@@ -1,5 +1,5 @@
 /* Ghorofa service worker: fresh from the network when online, cached copy when offline. */
-const CACHE = 'ghorofa-v9';
+const CACHE = 'ghorofa-v10';
 const SHELL = [
   './',
   'index.html',
