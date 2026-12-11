@@ -83,6 +83,10 @@ Most tuning needs no code knowledge. The `TRICKS` and `DISTRICTS` lists at the t
 
 Ghorofa collects no personal data. Read the [privacy policy](https://ghorofa.vercel.app/privacy) and the [terms of use](https://ghorofa.vercel.app/terms). They cover both this web game and the [Android app](https://github.com/j-wincott/ghorofa-android).
 
+## Android app
+
+Ghorofa is also a native Android app, built from [j-wincott/ghorofa-android](https://github.com/j-wincott/ghorofa-android), with a crane, three languages and a share card. On Google Play its package name is `com.jwincott.games.ghorofa`: [https://play.google.com/store/apps/details?id=com.jwincott.games.ghorofa](https://play.google.com/store/apps/details?id=com.jwincott.games.ghorofa). The menu's Google Play button appears once `PLAY_LIVE` in `game.js` is set to `true`, after the listing is public.
+
 ## Project documents
 
 - [ROADMAP.md](ROADMAP.md): the plan, and what is open for contributors

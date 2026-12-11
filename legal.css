@@ -29,3 +29,4 @@ strong { color: var(--cream); }
 ul { padding-left: 20px; margin: 8px 0 16px; }
 li { margin: 4px 0; }
 footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 18px; }
+code { font-size: .92em; color: var(--cream); background: var(--navy); padding: 1px 5px; border-radius: 4px; }

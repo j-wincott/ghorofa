@@ -1275,11 +1275,19 @@
   });
 
   // ---------- install ----------
+  // The Android app on Google Play (package com.jwincott.games.ghorofa).
+  // Set PLAY_LIVE to true once the store listing is public, so the button never leads to a missing page.
+  const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.jwincott.games.ghorofa';
+  const PLAY_LIVE = false;
   let installEvent = null;
   function refreshInstall() {
     const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    el('ov-install').hidden = !installEvent || state !== 'menu';
+    const playShown = PLAY_LIVE && !ios && !standalone; // iPhones cannot use it; installed copies do not need it
+    el('ov-play').hidden = !playShown || state !== 'menu';
+    el('set-play-row').hidden = !playShown;
+    // on Android, point people at the real app rather than the browser install
+    el('ov-install').hidden = !installEvent || state !== 'menu' || (playShown && /android/i.test(navigator.userAgent));
     el('set-install').hidden = standalone || (ios && !installEvent);
     el('set-install').disabled = !installEvent;
     el('install-text').textContent = standalone ? 'Ghorofa is installed on this device'
